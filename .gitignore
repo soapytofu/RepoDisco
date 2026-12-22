@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.coverage
+.DS_Store
+.env
+.env.*
+*.log
+outputs/
+run.json
