@@ -1,6 +1,13 @@
 # RepoDisco
 
-RepoDisco tests whether AI-generated changes to a library improve the applications that use it. A coding agent chooses a change and writes a specification. Once [Dafny](https://github.com/dafny-lang/dafny) verifies the new function against that specification, RepoDisco runs the same application with and without the patch.
+RepoDisco tests whether a formally verified library patch fixes a bug users see in a real application.
+
+[Formal Disco](https://github.com/metareflection/formal-disco#overview) uses language models and verifier feedback to generate, repair, and extend programs. Its [repair worker](https://github.com/metareflection/formal-disco/blob/3d9a57fdc3f8d59a2547345dd16a3654fe3eb5a1/worker/llm_fixer.py#L59-L118) edits one file at a time.
+
+## What I added
+
+- **[Multi-file repair](repodisco/agent.py)** — I built an agent that limits edits to designated files and accepts a patch only after [Dafny](https://github.com/dafny-lang/dafny) verifies the caller and its dependencies together.
+- **[Application-level testing](examples/jsonfmt/README.md)** — I tested three AI-generated fixes to the JMESPath library by running the same queries through `jsonfmt` with and without each fix.
 
 ## When `[true]` equals `[1]`
 
@@ -12,7 +19,7 @@ RepoDisco tests whether AI-generated changes to a library improve the applicatio
 | Original command-line tests passed | 28/28 | 28/28 |
 | Targeted queries answered correctly | 8/29 | **29/29** |
 
-Each of the agent’s three fixes used a [verified comparison function](examples/jsonfmt/proofs/d1_library.dfy). Restoring just the original comparison result brought back all 21 errors.
+Each fix used a [verified comparison function](examples/jsonfmt/proofs/d1_library.dfy). To isolate its effect, I kept the new function running but substituted the original comparison result. All 21 errors returned.
 
 Run the comparison offline with Python 3.11+ from the repository root.
 
@@ -20,6 +27,4 @@ Run the comparison offline with Python 3.11+ from the repository root.
 python3 -I -S -B examples/jsonfmt/replay.py
 ```
 
-[Experiment details](examples/jsonfmt/README.md) · [Two-file repair](examples/repair/README.md) · [Repair agent](repodisco/agent.py) · [Tests](tests/README.md)
-
-RepoDisco extends [Formal Disco](https://github.com/metareflection/formal-disco) with multi-file repair and experiments across projects.
+[Two-file repair example](examples/repair/README.md) · [Tests](tests/README.md)
